@@ -1,0 +1,12 @@
+{
+  "versionCode": 3,
+  "version": "1.0.2",
+  "minVersionCode": 1,
+  "url": "https://raw.githubusercontent.com/studioantanimation/maxup_gym_app/main/android-test/MAXUP-test-3.apk",
+  "sha256": "fb15ff15ceeb4a0c6fd05467419028d5d5a111727d946cf230aa8dbf8a8918f3",
+  "size": 24036152,
+  "notes": [
+    "The app now tells you when a new version is out",
+    "Continue with Google opens inside the app"
+  ]
+}
