@@ -1,12 +1,15 @@
 {
-  "versionCode": 5,
-  "version": "1.2.0",
+  "versionCode": 6,
+  "version": "1.3.0",
   "minVersionCode": 1,
-  "url": "https://raw.githubusercontent.com/studioantanimation/maxup_gym_app/main/android-test/MAXUP-test-5.apk",
-  "sha256": "39ee59b60549dd1e4fafcd766854219179f4d41d37f99adee6a620e938a90e28",
-  "size": 25672282,
+  "url": "https://raw.githubusercontent.com/studioantanimation/maxup_gym_app/main/android-test/MAXUP-test-6.apk",
+  "sha256": "f4962c8edda69277d98a206fdca9bd9db0b4363c162569e79c662a9506a11f82",
+  "size": 32472296,
   "notes": [
-    "New look on every page: darker, calmer, with a sporty font",
-    "Background photo on or off, next to the Light mode button"
+    "Plan tab: a plan for every day, 4-week cycles, gym time",
+    "Pictures of a woman or a man, following your profile",
+    "Pick a muscle on the picture and see its exercises",
+    "Swipe left or right to the next exercise",
+    "Your own profile photo, 4 looks, home screen widgets"
   ]
 }
