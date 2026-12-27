@@ -1,16 +1,12 @@
 {
-  "versionCode": 4,
-  "version": "1.1.0",
+  "versionCode": 5,
+  "version": "1.2.0",
   "minVersionCode": 1,
-  "url": "https://raw.githubusercontent.com/studioantanimation/maxup_gym_app/main/android-test/MAXUP-test-4.apk",
-  "sha256": "a249dce37bf79478ab18cc54f6c228e7d3737d0e7fc154232ba647635d5e2bd5",
-  "size": 24895193,
+  "url": "https://raw.githubusercontent.com/studioantanimation/maxup_gym_app/main/android-test/MAXUP-test-5.apk",
+  "sha256": "39ee59b60549dd1e4fafcd766854219179f4d41d37f99adee6a620e938a90e28",
+  "size": 25672282,
   "notes": [
-    "Light mode, new Home with muscle strength and Progress",
-    "Chain that burns, freezes, rusts and breaks",
-    "Ranking tab, photo posts, badges, support chat",
-    "Exercises for each plan day, with Recommended",
-    "Account without email, sign in with your ID",
-    "Home screen widget"
+    "New look on every page: darker, calmer, with a sporty font",
+    "Background photo on or off, next to the Light mode button"
   ]
 }
