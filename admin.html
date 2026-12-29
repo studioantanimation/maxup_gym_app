@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>MAXUP Admin</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0A0A0C;--card:#141519;--card2:#1C1E23;--line:#2B2D33;--text:#F5F6F8;--muted:#A4A9B3;--red:#E5383B;--fill:#C92A2F;--green:#2EC27E;--amber:#E2AE2A}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.btn{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:38px;white-space:nowrap}.btn:hover{border-color:#4a4d55}.btn.main{background:var(--fill);border-color:var(--fill);font-weight:600}.btn.bad{color:#FF7B7F}.btn:disabled{opacity:.5;cursor:default}
+.field{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:42px}
+#login{max-width:380px;margin:12vh auto;padding:0 20px}#login form{display:grid;gap:12px}
+.brand{font-weight:800;font-style:italic;letter-spacing:.5px;font-size:22px}.brand b{color:var(--red)}
+#app{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:100vh}
+nav{border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+nav .brand{padding:0 10px 14px}nav button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:none;border:0;border-radius:10px;padding:9px 12px;color:var(--muted)}nav button:hover{color:var(--text)}nav button.on{background:var(--card2);color:var(--text);font-weight:600}nav .end{margin-top:auto}
+.badge{background:var(--fill);color:#fff;border-radius:10px;font-size:12px;font-weight:600;padding:1px 8px}
+main{padding:24px 28px 60px;min-width:0}h1{font-size:22px;margin:0 0 18px}h2{font-size:16px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px;margin-bottom:16px}.stats .card{padding:14px 16px}.stats b{display:block;font-size:26px;line-height:1.2}.muted{color:var(--muted)}.small{font-size:13px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px}.bars div{flex:1;background:var(--red);border-radius:3px 3px 0 0;min-height:2px}.bars div.zero{background:var(--line)}
+.rank{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px}.track{grid-column:1/-1;height:4px;background:var(--card2);border-radius:2px;margin-bottom:5px}.track i{display:block;height:100%;background:var(--red);border-radius:2px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}.tools .field{width:auto;flex:1 1 200px;max-width:340px}.seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}.seg button{background:none;border:0;border-radius:9px;padding:6px 13px;color:var(--muted)}.seg button.on{background:var(--card2);color:var(--text)}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}th{text-align:left;font-weight:500;color:var(--muted);font-size:13px}th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;border-radius:7px;padding:1px 8px;font-size:12px;border:1px solid var(--line);color:var(--muted);margin-left:6px}.tag.red{color:#FF7B7F;border-color:#6b2a2d}.tag.green{color:var(--green);border-color:#1f5b3f}
+.list{display:grid;gap:12px}.report{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px}.report img{width:110px;height:146px;object-fit:cover;border-radius:10px}.report .no{width:0}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}blockquote{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--red);background:var(--card2);border-radius:0 8px 8px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px}.post{padding:0;overflow:hidden}.post img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#000}.post.old img{opacity:.55}.post>div{padding:10px 12px;overflow-wrap:anywhere}
+.chat{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}.chats button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 12px}.chats button.on{background:var(--card2)}.chats p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msgs{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow-y:auto;padding:4px}.msg{max-width:80%;padding:8px 12px;border-radius:12px;background:var(--card2);align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}.msg.team{align-self:flex-end;background:#5a1b1e}
+form.new{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}label{display:grid;gap:4px;color:var(--muted);font-size:13px}label>*{color:var(--text);font-size:15px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#24262c;border:1px solid var(--line);border-radius:12px;padding:10px 18px;max-width:90vw}
+@media(max-width:760px){#app{display:block}nav{position:sticky;height:auto;flex-direction:row;overflow-x:auto;background:var(--bg);border:0;border-bottom:1px solid var(--line);padding:8px;z-index:2}nav .brand{display:none}nav button{white-space:nowrap}nav .end{margin:0}main{padding:18px 14px 60px}.chat{grid-template-columns:minmax(0,1fr)}.report img{width:84px;height:112px}}
+</style></head><body>
+<section id="login" hidden><p class="brand">MAX<b>UP</b> ADMIN</p>
+<form><p class="muted" style="margin:0">Sign in with an admin account of MAXUP.</p>
+<label>Email or MAXUP ID<input class="field" name="id" autocomplete="username" required></label>
+<label>Password<input class="field" name="pw" type="password" autocomplete="current-password" required></label>
+<button class="btn main">Sign in</button><button class="btn" type="button" id="same" hidden>Use the account that is open in MAXUP</button><p id="err" role="alert" style="color:#FF7B7F;margin:0"></p></form></section>
+<div id="app" hidden><nav aria-label="Sections"></nav><main></main></div><div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const URL_ = 'https://ijaywjxehfbodmsgqvbe.supabase.co', KEY = 'sb_publishable_zRtl4uzroQn5eT9Q76CizA_4woATed1', SAVED = 'maxup-admin';
+const $ = (s) => document.querySelector(s), main = $('main');
+/** el('p.small', { onclick }, 'text', child…). Text of other people is always set as text, never as HTML. */
+function el(tag, props, ...kids) {
+  const [name, ...cls] = tag.split('.'), n = document.createElement(name);
+  if (cls.length) n.className = cls.join(' ');
+  for (const [k, v] of Object.entries(props || {})) { if (v == null || v === false) continue; if (k in n) n[k] = v; else n.setAttribute(k, v); }
+  n.append(...kids.flat().filter((x) => x != null && x !== false));
+  return n;
+}
+let timer; const toast = (t) => { const n = $('#toast'); n.textContent = t; n.hidden = false; clearTimeout(timer); timer = setTimeout(() => { n.hidden = true; }, 3500); };
+
+// ---- session
+let session = null; try { session = JSON.parse(localStorage.getItem(SAVED)); } catch {}
+const keep = (s) => { session = s; if (s && !s.borrowed) localStorage.setItem(SAVED, JSON.stringify(s)); else localStorage.removeItem(SAVED); };
+const appSession = () => { try { const s = JSON.parse(localStorage.getItem('sb-ijaywjxehfbodmsgqvbe-auth-token')); return s && s.expires_at * 1000 > Date.now() + 60000 ? { access: s.access_token, until: s.expires_at * 1000, borrowed: true } : null; } catch { return null; } };
+const fromAuth = (d) => ({ access: d.access_token, refresh: d.refresh_token, until: Date.now() + d.expires_in * 1000 });
+async function auth(type, body) {
+  const r = await fetch(`${URL_}/auth/v1/token?grant_type=${type}`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json(); if (!r.ok) throw new Error(d.msg || d.error_description || 'Could not sign in'); return fromAuth(d);
+}
+let renewing = null;
+async function token() {
+  if (session.until < Date.now() + 60000) {
+    if (session.borrowed) session = appSession();
+    else await (renewing ??= auth('refresh_token', { refresh_token: session.refresh }).then(keep).finally(() => { renewing = null; }));
+    if (!session) throw new Error('SIGNED_OUT');
+  }
+  return session.access;
+}
+async function rpc(name, args = {}, signedIn = true) {
+  const r = await fetch(`${URL_}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', ...(signedIn ? { Authorization: `Bearer ${await token()}` } : {}) }, body: JSON.stringify(args) });
+  const t = await r.text(), d = t ? JSON.parse(t) : null;
+  if (!r.ok) throw new Error(r.status === 401 ? 'SIGNED_OUT' : d?.message || 'Something went wrong');
+  return d;
+}
+const photo = (p) => `${URL_}/storage/v1/object/public/posts/${p.split('/').map(encodeURIComponent).join('/')}`;
+async function deletePost(id) {
+  const path = await rpc('delete_post', { p_post: id });
+  if (path) await fetch(`${URL_}/storage/v1/object/posts`, { method: 'DELETE', headers: { apikey: KEY, Authorization: `Bearer ${await token()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [path] }) });
+}
+
+// ---- small helpers
+const when = (d) => (d ? new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+const day = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+const local = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const land = (c) => { try { return c ? new Intl.DisplayNames('en', { type: 'region' }).of(c) : ''; } catch { return c; } };
+const called = (n) => n || 'Athlete';
+let exercises = []; const exName = (id, v) => (exercises.find((x) => x.id === id && (x.v ?? null) === (v ?? null)) ?? exercises.find((x) => x.id === id))?.name ?? id;
+const kindName = (id, v, k) => exercises.flatMap((x) => (x.id === id && (x.v ?? null) === (v ?? null) ? x.kinds : [])).find((x) => x.id === k)?.label ?? k;
+/** A button that runs something on the server. ask: it must be pressed twice. */
+function action(text, run, { ask = false, cls = '' } = {}) {
+  let sure = !ask;
+  const b = el('button.btn' + cls, { type: 'button', onclick: async () => {
+    if (!sure) { sure = true; b.textContent = 'Press again: ' + text.toLowerCase(); setTimeout(() => { sure = false; b.textContent = text; }, 4000); return; }
+    b.disabled = true;
+    try { await run(); } catch (e) { fail(e); }
+    b.disabled = false;
+  } }, text);
+  return b;
+}
+function fail(e) { if (e.message === 'SIGNED_OUT') { keep(null); start('Please sign in again.'); } else toast(e.message === 'Failed to fetch' ? 'No internet connection' : e.message); }
+const segments = (options, value, pick) => el('div.seg', {}, options.map(([id, label]) => el(id === value ? 'button.on' : 'button', { type: 'button', onclick: () => pick(id) }, label)));
+const pager = (offset, size, total, go) => total > size && el('div.row', {}, el('button.btn', { disabled: !offset, onclick: () => go(offset - size) }, 'Newer'), el('span.muted', { style: 'align-self:center' }, `${offset + 1}–${Math.min(offset + size, total)} of ${total}`), el('button.btn', { disabled: offset + size >= total, onclick: () => go(offset + size) }, 'Older'));
+const hideButton = (id, hidden, then) => action(hidden ? 'Show again' : 'Hide person', async () => { await rpc('admin_hide', { p_user: id, p_hidden: !hidden }); toast(hidden ? 'Visible again' : 'Hidden from everybody'); await then(); }, { ask: !hidden, cls: hidden ? '' : '.bad' });
+
+// ---- pages
+const state = { users: { q: '', only: 'all', offset: 0 }, reports: false, posts: 0, chat: null };
+const PAGES = {
+  overview: ['Overview', async () => {
+    const s = await rpc('admin_stats'), days = s.days || [], top = Math.max(1, ...days.map((d) => d.n));
+    counts({ reports: s.reports, support: s.support });
+    const stat = (n, label, sub, to) => el(to ? 'button.card' : 'div.card', { style: 'text-align:left', onclick: to && (() => open(to)) }, el('b', {}, Number(n).toLocaleString('en')), el('span', {}, label), sub && el('div.muted.small', {}, sub));
+    const ranking = (rows, name) => { const m = Math.max(1, ...rows.map((r) => r.n)); return rows.length ? el('div.rank', {}, rows.flatMap((r) => [el('span', {}, name(r)), el('span', {}, String(r.n)), el('div.track', {}, el('i', { style: `width:${(r.n / m) * 100}%` }))])) : el('p.muted', {}, 'Nothing yet'); };
+    return [
+      el('div.stats', {}, stat(s.users, 'Athletes', `+${s.users7} in 7 days`, 'users'), stat(s.active7, 'Active', 'in the last 7 days'), stat(s.records, 'Records', `+${s.records7} in 7 days`), stat(s.posts, 'Posts', `${s.posts7} live, ${s.likes} likes`, 'posts'),
+        stat(s.challenges, 'Running challenges', null, 'challenges'), stat(s.reports, 'Open reports', null, 'reports'), stat(s.support, 'Unread chats', null, 'support'), stat(s.hidden, 'Hidden people')),
+      el('div.card', { style: 'margin-bottom:16px' }, el('h2', {}, `New athletes, 30 days: ${days.reduce((a, d) => a + d.n, 0)}`),
+        el('div.bars', { role: 'img', 'aria-label': `New athletes a day, at most ${top}` }, days.map((d) => el(d.n ? 'div' : 'div.zero', { title: `${day(d.date)}: ${d.n}`, style: `height:${(d.n / top) * 100}%` }))),
+        el('div.muted.small', { style: 'display:flex;justify-content:space-between;margin-top:6px' }, el('span', {}, day(days[0]?.date)), el('span', {}, `Best day: ${days.length && Math.max(...days.map((d) => d.n))}`), el('span', {}, 'Today'))),
+      el('div.two', {}, el('div.card', {}, el('h2', {}, 'Countries'), ranking(s.countries, (r) => land(r.country))), el('div.card', {}, el('h2', {}, 'Most recorded exercises'), ranking(s.exercises, (r) => exName(r.id)))),
+    ];
+  }],
+  reports: ['Reports', async () => {
+    const rows = await rpc('admin_reports', { p_resolved: state.reports });
+    if (!state.reports) counts({ reports: rows.length });
+    const done = (id, act, text) => async () => { await rpc('resolve_report', { p_report: id, p_action: act }); toast(text); await show(); };
+    const WHY = { offensive: 'Offensive', fake: 'Fake result', spam: 'Spam', other: 'Something else' };
+    return [
+      el('div.tools', {}, segments([[false, 'Open'], [true, 'Done']], state.reports, (v) => { state.reports = v; show(); })),
+      rows.length ? el('div.list', {}, rows.map((r) => el('article.card.report', {},
+        r.photo ? el('img', { src: photo(r.photo), alt: 'Reported photo', loading: 'lazy' }) : el('span.no'),
+        el('div', {},
+          el('div', {}, el('b', {}, called(r.name)), el('span.muted', {}, ` ID ${r.app_id ?? ''}`), el('span.tag.red', {}, WHY[r.reason] ?? r.reason), r.hidden && el('span.tag', {}, 'hidden')),
+          el('div.muted.small', {}, `${r.post_id ? 'Post' : r.challenge_id ? `Challenge "${r.title ?? ''}"` : 'Person'}, reported by ${called(r.reporter)} (ID ${r.reporter_app_id ?? ''}), ${when(r.created_at)}`),
+          r.caption && el('p', { style: 'margin:8px 0 0' }, `Caption: ${r.caption}`), r.details && el('blockquote', {}, r.details),
+          el('div.row', {},
+            !state.reports && action('Nothing wrong', done(r.id, 'dismiss', 'Closed')),
+            r.post_id && action('Delete post', async () => { await deletePost(r.post_id); toast('Post deleted'); await show(); }, { ask: true, cls: '.bad' }),
+            r.challenge_id && !state.reports && action('End challenge', done(r.id, 'end', 'Challenge ended'), { ask: true, cls: '.bad' }),
+            !state.reports && !r.hidden ? action('Hide person', done(r.id, 'hide', 'Hidden from everybody'), { ask: true, cls: '.bad' }) : r.hidden && hideButton(r.user_id, true, show),
+            el('button.btn', { onclick: () => { state.chat = { user_id: r.user_id, name: r.name }; open('support'); } }, 'Write to them')))))) : el('p.muted', {}, state.reports ? 'No finished reports.' : 'No open reports. Everything is checked.'),
+    ];
+  }],
+  users: ['Athletes', async () => {
+    const u = state.users, rows = await rpc('admin_users', { p_query: u.q, p_only: u.only, p_offset: u.offset }), num = (t) => el('td.num', {}, String(t));
+    return [
+      el('form.tools', { onsubmit: (e) => { e.preventDefault(); u.q = e.target.q.value; u.offset = 0; show(); } }, el('input.field', { name: 'q', type: 'search', placeholder: 'Name or MAXUP ID', 'aria-label': 'Name or MAXUP ID', value: u.q }), el('button.btn.main', {}, 'Search'),
+        segments([['all', 'All'], ['reported', 'Reported'], ['hidden', 'Hidden']], u.only, (v) => { u.only = v; u.offset = 0; show(); })),
+      rows.length ? el('div.card.wrap', { style: 'padding:0' }, el('table', {},
+        el('thead', {}, el('tr', {}, ['Athlete', 'Place', 'Joined', 'Last seen'].map((t) => el('th', {}, t)), ['Records', 'Gym days', 'Posts', 'Reports'].map((t) => el('th.num', {}, t)), el('th', {}, ''))),
+        el('tbody', {}, rows.map((r) => el('tr', {},
+          el('td', {}, el('b', {}, called(r.name)), r.admin && el('span.tag.green', {}, 'admin'), r.hidden && el('span.tag.red', {}, 'hidden'), el('div.muted.small', {}, [`ID ${r.app_id ?? ''}`, r.gender, r.age && `${r.age} years`, r.weight_kg && `${r.weight_kg} kg`].filter(Boolean).join(', '))),
+          el('td', {}, [r.city, land(r.country)].filter(Boolean).join(', ')), el('td', {}, day(r.joined)), el('td', {}, day(r.last_seen)), num(r.records), num(r.gym_days), num(r.posts), num(r.reports),
+          el('td', {}, el('div', { style: 'display:flex;gap:8px;justify-content:flex-end' }, el('button.btn', { onclick: () => { state.chat = { user_id: r.user_id, name: r.name }; open('support'); } }, 'Write'), !r.admin && hideButton(r.user_id, r.hidden, show)))))))) : el('p.muted', {}, 'Nobody found.'),
+      pager(u.offset, 50, rows[0]?.total ?? 0, (o) => { u.offset = o; show(); }),
+    ];
+  }],
+  posts: ['Posts', async () => {
+    const rows = await rpc('admin_posts', { p_offset: state.posts });
+    return [rows.length ? el('div.grid', {}, rows.map((p) => el(p.archived ? 'article.card.post.old' : 'article.card.post', {}, el('img', { src: photo(p.photo), alt: `Photo of ${called(p.name)}`, loading: 'lazy' }),
+      el('div', {}, el('b', {}, called(p.name)), p.archived && el('span.tag', {}, 'archived'), p.reports > 0 && el('span.tag.red', {}, `${p.reports} reported`),
+        el('div.small', {}, `${exName(p.exercise_id, p.variant)}: ${p.weight_kg > 0 ? `${Number(p.weight_kg)} kg, ` : ''}${p.kind?.startsWith('hold') ? `${p.reps} sec` : `${p.reps} reps`}`), p.caption && el('div.small', {}, p.caption), el('div.muted.small', {}, `${p.likes} likes, ${when(p.created_at)}`),
+        el('div', { style: 'padding:8px 0 0' }, action('Delete', async () => { await deletePost(p.id); toast('Post deleted'); await show(); }, { ask: true, cls: '.bad' })))))) : el('p.muted', {}, 'No posts yet.'), pager(state.posts, 48, rows[0]?.total ?? 0, (o) => { state.posts = o; show(); })];
+  }],
+  challenges: ['Challenges', async () => {
+    const rows = await rpc('admin_challenges'), able = exercises.filter((x) => x.kinds.length).sort((a, b) => a.name.localeCompare(b.name)), general = rows.filter((c) => c.running && !c.owner).length;
+    const kind = el('select.field', { name: 'kind' }), fill = (i) => kind.replaceChildren(...able[i].kinds.map((k) => el('option', { value: k.id }, k.label)));
+    const pick = el('select.field', { name: 'ex', onchange: (e) => fill(e.target.value) }, able.map((x, i) => el('option', { value: i }, x.name)));
+    if (able.length) fill(0);
+    return [
+      el('div.card', { style: 'margin-bottom:16px' }, el('h2', {}, 'New general challenge'), general >= 3 ? el('p.muted', { style: 'margin:0' }, 'Three general challenges are running. End one to start another.') : able.length ? el('form.new', { onsubmit: async (e) => {
+        e.preventDefault(); const f = e.target, x = able[f.ex.value], end = new Date(); end.setDate(end.getDate() + Number(f.days.value) - 1);
+        try { await rpc('start_challenge', { p_exercise: x.id, p_variant: x.v, p_kind: f.kind.value, p_start: local(new Date()), p_end: local(end) }); toast('Challenge started'); show(); } catch (err) { fail(err); }
+      } }, el('label', {}, 'Exercise', pick), el('label', {}, 'Result', kind), el('label', {}, 'Length', el('select.field', { name: 'days' }, [[7, '1 week'], [14, '2 weeks'], [30, '30 days']].map(([v, t]) => el('option', { value: v }, t)))), el('button.btn.main', {}, 'Start for everybody')) : el('p.muted', {}, 'The list of exercises could not be loaded.')),
+      rows.length ? el('div.card.wrap', { style: 'padding:0' }, el('table', {}, el('thead', {}, el('tr', {}, ['Challenge', 'By', 'Dates'].map((t) => el('th', {}, t)), el('th.num', {}, 'Members'), el('th', {}, ''))),
+        el('tbody', {}, rows.map((c) => el('tr', {}, el('td', {}, el('b', {}, c.title || exName(c.exercise_id, c.variant)), el('span' + (c.running ? '.tag.green' : '.tag'), {}, c.running ? 'running' : 'over'), el('div.muted.small', {}, `${exName(c.exercise_id, c.variant)}: ${kindName(c.exercise_id, c.variant, c.kind)}`)),
+          el('td', {}, c.owner ?? 'General'), el('td', {}, `${day(c.starts_on)} – ${day(c.ends_on)}`), el('td.num', {}, c.owner == null ? 'all' : String(c.members)),
+          el('td', { style: 'text-align:right' }, c.running && action('End', async () => { await rpc('end_challenge', { p_challenge: c.id }); toast('Challenge ended'); await show(); }, { ask: true, cls: '.bad' }))))))) : el('p.muted', {}, 'No challenges yet.'),
+    ];
+  }],
+  support: ['Support', async () => {
+    const chats = (await rpc('support_chats')).sort((a, b) => b.last_at.localeCompare(a.last_at)), who = state.chat ?? chats[0];
+    const msgs = who ? (await rpc('support_chat', { p_user: who.user_id })).reverse() : [];
+    counts({ support: chats.filter((c) => c.unread > 0 && c.user_id !== who?.user_id).length });
+    const box = el('div.msgs', {}, msgs.map((m) => el(m.from_team ? 'div.msg.team' : 'div.msg', {}, m.body, el('div.muted.small', {}, when(m.created_at)))));
+    setTimeout(() => { box.scrollTop = box.scrollHeight; });
+    return [
+      el('div.tools', {}, action('Download all messages', async () => {
+        const all = []; for (;;) { const part = await rpc('export_support', { p_after: all.at(-1)?.id ?? 0 }); all.push(...part); if (part.length < 1000) break; }
+        // a cell that begins like a formula is written as text
+        const cell = (v) => `"${String(v ?? '').replace(/^([=+\-@\t\r])/, "'$1").replaceAll('"', '""')}"`, heads = ['created_at', 'app_id', 'name', 'country', 'from_team', 'body'];
+        const a = el('a', { href: URL.createObjectURL(new Blob(['\ufeff' + [heads, ...all.map((m) => heads.map((h) => m[h]))].map((r) => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })), download: `maxup-support-${local(new Date())}.csv` }); a.click(); URL.revokeObjectURL(a.href);
+      })),
+      who ? el('div.chat', {}, el('div.card.chats', { style: 'padding:0;overflow:hidden' }, chats.map((c) => el(c.user_id === who.user_id ? 'button.on' : 'button', { onclick: () => { state.chat = c; show(); } }, el('b', {}, called(c.name)), c.unread > 0 && c.user_id !== who.user_id && el('span.badge', { style: 'margin-left:8px' }, String(c.unread)), el('p.muted.small', {}, `${c.last_from_team ? 'You: ' : ''}${c.last}`)))),
+        el('div.card', {}, el('h2', {}, called(who.name)), msgs.length ? box : el('p.muted', {}, 'No messages yet.'), el('form', { style: 'display:grid;gap:10px;margin-top:12px', onsubmit: async (e) => { e.preventDefault(); const t = e.target.body.value.trim(); if (!t) return; try { await rpc('answer_support', { p_user: who.user_id, p_body: t }); state.chat = who; show(); } catch (err) { fail(err); } } }, el('textarea.field', { name: 'body', rows: 3, maxLength: 1000, placeholder: 'Your answer', 'aria-label': 'Your answer' }), el('button.btn.main', {}, 'Send')))) : el('p.muted', {}, 'No messages yet.'),
+    ];
+  }],
+};
+const badge = {}; const counts = (c) => { Object.assign(badge, c); menu(); };
+let page = 'overview', turn = 0;
+function menu() {
+  $('nav').replaceChildren(el('div.brand', {}, 'MAX', el('b', {}, 'UP')), ...Object.entries(PAGES).map(([id, [label]]) => el(id === page ? 'button.on' : 'button', { onclick: () => open(id), 'aria-current': id === page ? 'page' : null }, label, badge[id] > 0 && el('span.badge', {}, String(badge[id])))), el('button.end', { onclick: () => { keep(null); start(); } }, 'Log out'));
+}
+function open(id) { location.hash = id; }
+async function show() {
+  const mine = ++turn, [label, load] = PAGES[page];
+  if (main.dataset.page !== page) { main.dataset.page = page; main.replaceChildren(el('h1', {}, label), el('p.muted', {}, 'Loading…')); }
+  menu();
+  try { const kids = await load(); if (mine === turn) main.replaceChildren(el('h1', {}, label), ...kids.filter(Boolean)); }
+  catch (e) { fail(e); if (mine === turn && session) main.replaceChildren(el('h1', {}, label), el('p.muted', {}, 'Could not load this page.'), el('button.btn', { onclick: show }, 'Try again')); }
+}
+const route = () => { const h = location.hash.slice(1); page = PAGES[h] ? h : 'overview'; if (session) show(); };
+addEventListener('hashchange', route);
+
+// ---- signing in
+async function enter() {
+  if (!(await rpc('is_admin'))) { keep(null); throw new Error('This account is not an admin.'); }
+  $('#login').hidden = true; $('#app').hidden = false;
+  if (!exercises.length) exercises = await fetch('admin-exercises.json').then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  route();
+}
+function start(text = '') {
+  $('#app').hidden = true; $('#login').hidden = false; $('#err').textContent = text; $('#same').hidden = !appSession(); main.replaceChildren(); delete main.dataset.page;
+}
+$('#login form').onsubmit = async (e) => {
+  e.preventDefault(); const f = e.target; $('#err').textContent = '';
+  try {
+    let email = f.id.value.trim();
+    if (/^\d{8}$/.test(email)) { email = await rpc('login_email', { p_id: Number(email), p_password: f.pw.value }, false); if (!email) throw new Error('Wrong ID or password.'); }
+    keep(await auth('password', { email, password: f.pw.value })); await enter(); f.reset();
+  } catch (err) { $('#err').textContent = err.message; }
+};
+$('#same').onclick = async () => { session = appSession(); try { if (!session) throw new Error('Open MAXUP and sign in first.'); await enter(); } catch (err) { $('#err').textContent = err.message; } };
+if (session) enter().catch((e) => start(e.message === 'Failed to fetch' ? 'No internet connection' : e.message === 'SIGNED_OUT' ? '' : e.message)); else start();
+</script></body></html>
