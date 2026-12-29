@@ -165,11 +165,13 @@ const PAGES = {
         el('div', { style: 'padding:8px 0 0' }, action('Delete', async () => { await deletePost(p.id); toast('Post deleted'); await show(); }, { ask: true, cls: '.bad' })))))) : el('p.muted', {}, 'No posts yet.'), pager(state.posts, 48, rows[0]?.total ?? 0, (o) => { state.posts = o; show(); })];
   }],
   challenges: ['Challenges', async () => {
-    const rows = await rpc('admin_challenges'), able = exercises.filter((x) => x.kinds.length).sort((a, b) => a.name.localeCompare(b.name)), general = rows.filter((c) => c.running && !c.owner).length;
+    const [rows, usersMay] = await Promise.all([rpc('admin_challenges'), rpc('user_challenges_on')]), able = exercises.filter((x) => x.kinds.length).sort((a, b) => a.name.localeCompare(b.name)), general = rows.filter((c) => c.running && !c.owner).length;
     const kind = el('select.field', { name: 'kind' }), fill = (i) => kind.replaceChildren(...able[i].kinds.map((k) => el('option', { value: k.id }, k.label)));
     const pick = el('select.field', { name: 'ex', onchange: (e) => fill(e.target.value) }, able.map((x, i) => el('option', { value: i }, x.name)));
     if (able.length) fill(0);
     return [
+      el('div.card', { style: 'margin-bottom:16px' }, el('h2', {}, 'Challenges by users'), el('p.muted', {}, usersMay ? 'On: every user can create a challenge.' : 'Off: only admins can create challenges. Running ones go on.'),
+        action(usersMay ? 'Turn off' : 'Turn on', async () => { await rpc('set_user_challenges', { p_on: !usersMay }); toast(usersMay ? 'Only admins can create challenges' : 'Everybody can create challenges'); await show(); }, usersMay ? { ask: true, cls: '.bad' } : { cls: '.main' })),
       el('div.card', { style: 'margin-bottom:16px' }, el('h2', {}, 'New general challenge'), general >= 3 ? el('p.muted', { style: 'margin:0' }, 'Three general challenges are running. End one to start another.') : able.length ? el('form.new', { onsubmit: async (e) => {
         e.preventDefault(); const f = e.target, x = able[f.ex.value], end = new Date(); end.setDate(end.getDate() + Number(f.days.value) - 1);
         try { await rpc('start_challenge', { p_exercise: x.id, p_variant: x.v, p_kind: f.kind.value, p_start: local(new Date()), p_end: local(end) }); toast('Challenge started'); show(); } catch (err) { fail(err); }
