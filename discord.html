@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAXUP on Discord</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #0d0e10; color: #fff; font: 17px/1.5 system-ui, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
+  a { background: #e01b24; color: #fff; text-decoration: none; font-weight: 700; padding: 14px 26px; border-radius: 14px; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<!-- The one lasting Discord link. An invite made by hand shows its maker's name, the server widget's invite does not, but it lasts a day, so the newest one is asked for each time. -->
+<div id="text">Opening MAXUP on Discord…</div>
+<a id="go" hidden>Open Discord</a>
+<script>
+  var server = '1582767312979628215';
+  var text = document.getElementById('text'), go = document.getElementById('go');
+  function button(url, words) { text.textContent = words; go.href = url; go.hidden = false; }
+  fetch('https://discord.com/api/guilds/' + server + '/widget.json')
+    .then(function (r) { return r.json(); })
+    .then(function (w) {
+      if (!/^https:\/\/discord\.(com|gg)\//.test(w.instant_invite || '')) throw new Error('no invite');
+      button(w.instant_invite, 'MAXUP on Discord');
+      location.replace(w.instant_invite);
+    })
+    .catch(function () { button(location.href, 'Discord did not answer. Check the internet and try again.'); go.textContent = 'Try again'; });
+</script>
+</body>
+</html>
