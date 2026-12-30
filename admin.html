@@ -25,11 +25,12 @@ main{padding:24px 28px 60px;min-width:0}h1{font-size:22px;margin:0 0 18px}h2{fon
 .tag{display:inline-block;border-radius:7px;padding:1px 8px;font-size:12px;border:1px solid var(--line);color:var(--muted);margin-left:6px}.tag.red{color:#FF7B7F;border-color:#6b2a2d}.tag.green{color:var(--green);border-color:#1f5b3f}
 .list{display:grid;gap:12px}.report{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px}.report img{width:110px;height:146px;object-fit:cover;border-radius:10px}.report .no{width:0}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}blockquote{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--red);background:var(--card2);border-radius:0 8px 8px 0;overflow-wrap:anywhere;white-space:pre-wrap}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px}.post{padding:0;overflow:hidden}.post img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#000}.post.old img{opacity:.55}.post>div{padding:10px 12px;overflow-wrap:anywhere}
+.proof{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px}.proof video{width:100%;max-height:460px;background:#000;border-radius:10px}
 .chat{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}.chats button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 12px}.chats button.on{background:var(--card2)}.chats p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .msgs{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow-y:auto;padding:4px}.msg{max-width:80%;padding:8px 12px;border-radius:12px;background:var(--card2);align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}.msg.team{align-self:flex-end;background:#5a1b1e}
 form.new{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}label{display:grid;gap:4px;color:var(--muted);font-size:13px}label>*{color:var(--text);font-size:15px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#24262c;border:1px solid var(--line);border-radius:12px;padding:10px 18px;max-width:90vw}
-@media(max-width:760px){#app{display:block}nav{position:sticky;height:auto;flex-direction:row;overflow-x:auto;background:var(--bg);border:0;border-bottom:1px solid var(--line);padding:8px;z-index:2}nav .brand{display:none}nav button{white-space:nowrap}nav .end{margin:0}main{padding:18px 14px 60px}.chat{grid-template-columns:minmax(0,1fr)}.report img{width:84px;height:112px}}
+@media(max-width:760px){#app{display:block}nav{position:sticky;height:auto;flex-direction:row;overflow-x:auto;background:var(--bg);border:0;border-bottom:1px solid var(--line);padding:8px;z-index:2}nav .brand{display:none}nav button{white-space:nowrap}nav .end{margin:0}main{padding:18px 14px 60px}.chat,.proof{grid-template-columns:minmax(0,1fr)}.report img{width:84px;height:112px}}
 </style></head><body>
 <section id="login" hidden><p class="brand">MAX<b>UP</b> ADMIN</p>
 <form><p class="muted" style="margin:0">Sign in with an admin account of MAXUP.</p>
@@ -76,6 +77,13 @@ async function rpc(name, args = {}, signedIn = true) {
   return d;
 }
 const photo = (p) => `${URL_}/storage/v1/object/public/posts/${p.split('/').map(encodeURIComponent).join('/')}`;
+// ---- videos that prove a result: private files, opened with an address that works for an hour
+async function storage(path, method, body) {
+  const r = await fetch(`${URL_}/storage/v1/object/${path}`, { method, headers: { apikey: KEY, Authorization: `Bearer ${await token()}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => null); if (!r.ok) throw new Error(d?.message || 'The file could not be opened'); return d;
+}
+const videoUrl = async (path) => `${URL_}/storage/v1${(await storage(`sign/proofs/${path}`, 'POST', { expiresIn: 3600 })).signedURL}`;
+const dropVideos = (paths) => (paths.length ? storage('proofs', 'DELETE', { prefixes: paths }) : null);
 async function deletePost(id) {
   const path = await rpc('delete_post', { p_post: id });
   if (path) await fetch(`${URL_}/storage/v1/object/posts`, { method: 'DELETE', headers: { apikey: KEY, Authorization: `Bearer ${await token()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [path] }) });
@@ -106,20 +114,56 @@ const pager = (offset, size, total, go) => total > size && el('div.row', {}, el(
 const hideButton = (id, hidden, then) => action(hidden ? 'Show again' : 'Hide person', async () => { await rpc('admin_hide', { p_user: id, p_hidden: !hidden }); toast(hidden ? 'Visible again' : 'Hidden from everybody'); await then(); }, { ask: !hidden, cls: hidden ? '' : '.bad' });
 
 // ---- pages
-const state = { users: { q: '', only: 'all', offset: 0 }, reports: false, posts: 0, chat: null };
+const state = { users: { q: '', only: 'all', offset: 0 }, reports: false, posts: 0, chat: null, proofs: { done: false, offset: 0 } };
+const NOT_OK = { reps: 'Another result', form: 'Technique not clean', unclear: 'Attempt not fully visible', person: 'Not clear who it is', other: 'Something else' };
 const PAGES = {
   overview: ['Overview', async () => {
-    const s = await rpc('admin_stats'), days = s.days || [], top = Math.max(1, ...days.map((d) => d.n));
-    counts({ reports: s.reports, support: s.support });
+    const [s, videos] = await Promise.all([rpc('admin_stats'), rpc('admin_proof_count')]), days = s.days || [], top = Math.max(1, ...days.map((d) => d.n));
+    counts({ reports: s.reports, support: s.support, videos });
     const stat = (n, label, sub, to) => el(to ? 'button.card' : 'div.card', { style: 'text-align:left', onclick: to && (() => open(to)) }, el('b', {}, Number(n).toLocaleString('en')), el('span', {}, label), sub && el('div.muted.small', {}, sub));
     const ranking = (rows, name) => { const m = Math.max(1, ...rows.map((r) => r.n)); return rows.length ? el('div.rank', {}, rows.flatMap((r) => [el('span', {}, name(r)), el('span', {}, String(r.n)), el('div.track', {}, el('i', { style: `width:${(r.n / m) * 100}%` }))])) : el('p.muted', {}, 'Nothing yet'); };
     return [
       el('div.stats', {}, stat(s.users, 'Athletes', `+${s.users7} in 7 days`, 'users'), stat(s.active7, 'Active', 'in the last 7 days'), stat(s.records, 'Records', `+${s.records7} in 7 days`), stat(s.posts, 'Posts', `${s.posts7} live, ${s.likes} likes`, 'posts'),
-        stat(s.challenges, 'Running challenges', null, 'challenges'), stat(s.reports, 'Open reports', null, 'reports'), stat(s.support, 'Unread chats', null, 'support'), stat(s.hidden, 'Hidden people')),
+        stat(s.challenges, 'Running challenges', null, 'challenges'), stat(videos, 'Videos to check', null, 'videos'), stat(s.reports, 'Open reports', null, 'reports'), stat(s.support, 'Unread chats', null, 'support'), stat(s.hidden, 'Hidden people')),
       el('div.card', { style: 'margin-bottom:16px' }, el('h2', {}, `New athletes, 30 days: ${days.reduce((a, d) => a + d.n, 0)}`),
         el('div.bars', { role: 'img', 'aria-label': `New athletes a day, at most ${top}` }, days.map((d) => el(d.n ? 'div' : 'div.zero', { title: `${day(d.date)}: ${d.n}`, style: `height:${(d.n / top) * 100}%` }))),
         el('div.muted.small', { style: 'display:flex;justify-content:space-between;margin-top:6px' }, el('span', {}, day(days[0]?.date)), el('span', {}, `Best day: ${days.length && Math.max(...days.map((d) => d.n))}`), el('span', {}, 'Today'))),
       el('div.two', {}, el('div.card', {}, el('h2', {}, 'Countries'), ranking(s.countries, (r) => land(r.country))), el('div.card', {}, el('h2', {}, 'Most recorded exercises'), ranking(s.exercises, (r) => exName(r.id)))),
+    ];
+  }],
+  videos: ['Videos', async () => {
+    const v = state.proofs, rows = await rpc('admin_proofs', { p_done: v.done, p_offset: v.offset });
+    if (!v.done) {
+      counts({ videos: rows[0]?.total ?? 0 });
+      rpc('admin_proof_leftovers').then(dropVideos).catch(() => {}); // files whose record or account was deleted
+    }
+    const judge = (r, ok, reason) => async () => {
+      await rpc('review_proof', { p_id: r.id, p_path: r.path, p_ok: ok, p_reason: reason ?? null });
+      if (r.path) await dropVideos([r.path]).catch(() => {}); // if this fails, the file goes with the leftovers
+      toast(ok ? 'Verified' : 'Not verified'); await show();
+    };
+    const result = (r) => { const sec = r.kind?.startsWith('hold'), kg = Number(r.weight_kg); return [kg > 0 && `${kg} kg`, `${r.reps} ${sec ? 'sec' : 'reps'}`].filter(Boolean).join(', '); };
+    const card = (r) => {
+      const why = el('select.field', { style: 'width:auto', 'aria-label': 'Why not' }, Object.entries(NOT_OK).map(([k, t]) => el('option', { value: k }, t)));
+      const film = r.path && el('video', { controls: true, playsInline: true, preload: 'metadata' });
+      if (film) videoUrl(r.path).then((u) => { film.src = u; }).catch(() => film.replaceWith(el('p.muted', {}, 'The video could not be opened. It may have been deleted.')));
+      return el('article.card.proof', {}, film || el('span'),
+        el('div', {},
+          el('div', { style: 'font-size:22px;font-weight:700' }, result(r)), el('div', {}, `${exName(r.exercise_id, r.variant)}: ${kindName(r.exercise_id, r.variant, r.kind)}`),
+          el('div', { style: 'margin-top:8px' }, el('b', {}, called(r.name)), el('span.muted', {}, ` ID ${r.app_id ?? ''}${r.country ? `, ${land(r.country)}` : ''}`), r.hidden && el('span.tag', {}, 'hidden')),
+          el('div.muted.small', {}, `Result of ${day(r.date)}, video sent ${when(r.created_at)}`),
+          r.changed && el('p', { style: 'margin:8px 0 0;color:#FF7B7F' }, 'The person changed this result after sending the video, so it cannot get the mark.'),
+          v.done && el('p', { style: 'margin:8px 0 0' }, el(r.status === 'approved' ? 'span.tag.green' : 'span.tag.red', { style: 'margin:0' }, r.status === 'approved' ? 'verified' : `not verified: ${(NOT_OK[r.reason] ?? '').toLowerCase()}`), el('span.muted.small', {}, ` ${when(r.reviewed_at)}`)),
+          el('div.row', {}, ...(v.done ? [r.status === 'approved' && action('Take the mark back', judge(r, false, 'other'), { ask: true, cls: '.bad' })]
+            : [!r.changed && action('Verify', judge(r, true), { cls: '.main' }), why, action('Do not verify', () => judge(r, false, why.value)(), { cls: '.bad' })]).filter(Boolean),
+            r.path && el('button.btn', { type: 'button', onclick: async () => { try { window.open(await videoUrl(r.path), '_blank', 'noopener'); } catch (e) { fail(e); } } }, 'Open in a new tab'),
+            el('button.btn', { type: 'button', onclick: () => { state.chat = { user_id: r.user_id, name: r.name }; open('support'); } }, 'Write to them'))));
+    };
+    return [
+      el('div.tools', {}, segments([[false, 'To check'], [true, 'Checked']], v.done, (d) => { v.done = d; v.offset = 0; show(); })),
+      !v.done && el('p.muted', {}, 'Results that reached a top 10. Count the reps, look at the technique and the weight. The video is deleted as soon as you decide.'),
+      rows.length ? el('div.list', {}, rows.map(card)) : el('p.muted', {}, v.done ? 'Nothing was checked yet.' : 'No videos are waiting. Everything is checked.'),
+      pager(v.offset, 20, rows[0]?.total ?? 0, (o) => { v.offset = o; show(); }),
     ];
   }],
   reports: ['Reports', async () => {
