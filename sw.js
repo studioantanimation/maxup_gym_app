@@ -1,7 +1,7 @@
 // Service worker of the web app (copied to dist/sw.js by scripts/build-web.mjs, which fills in the version).
 // Page: from the internet, or the saved one when there is no answer in 3 seconds. Files under _expo and assets have a hash
 // in their name and never change, so they come from the device. Everything else, Supabase included, is left alone.
-const PAGE = 'maxup-page', FILES = 'maxup-files', VERSION = '4e7fee2de655';
+const PAGE = 'maxup-page', FILES = 'maxup-files', VERSION = 'b60f7105a395';
 const HOME = new URL('./', self.location).href;
 
 self.addEventListener('install', (e) => {
